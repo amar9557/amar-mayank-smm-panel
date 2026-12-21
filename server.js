@@ -128,7 +128,14 @@ const services = [
   { id: "facebook-likes", platform: "Facebook", name: "Facebook Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
   { id: "facebook-comments", platform: "Facebook", name: "Facebook Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
   { id: "facebook-shares", platform: "Facebook", name: "Facebook Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
-  { id: "facebook-booster", platform: "Facebook", name: "Facebook Booster", description: "Page and content promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 }
+  { id: "facebook-booster", platform: "Facebook", name: "Facebook Booster", description: "Page and content promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 },
+  { id: "snapchat-subscribers", platform: "Snapchat", name: "Snapchat Subscribers", description: "Public profile discovery and audience-growth campaign. No fake accounts.", category: "Subscribers", quantity: 200, price: 60 },
+  { id: "snapchat-story-views", platform: "Snapchat", name: "Snapchat Story Views", description: "Story content promotion for eligible public profiles; results are not guaranteed.", category: "Views", quantity: 200, price: 20 },
+  { id: "snapchat-spotlight-views", platform: "Snapchat", name: "Snapchat Spotlight Views", description: "Spotlight content discovery campaign for eligible public content.", category: "Views", quantity: 200, price: 20 },
+  { id: "snapchat-spotlight-favorites", platform: "Snapchat", name: "Snapchat Spotlight Favorites", description: "Authentic audience engagement campaign; no bots or automated activity.", category: "Favorites", quantity: 200, price: 30 },
+  { id: "snapchat-comments", platform: "Snapchat", name: "Snapchat Comment Support", description: "Community conversation and comment-management support where the feature is available.", category: "Comments", quantity: 200, price: 100 },
+  { id: "snapchat-shares", platform: "Snapchat", name: "Snapchat Shares", description: "Spotlight content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
+  { id: "snapchat-booster", platform: "Snapchat", name: "Snapchat Booster", description: "Public profile and Spotlight promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 }
 ];
 
 // API configuration
