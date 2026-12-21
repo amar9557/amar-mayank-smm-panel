@@ -1,0 +1,166 @@
+require("dotenv").config();
+const express = require("express");
+const session = require("express-session");
+const helmet = require("helmet");
+const bcrypt = require("bcryptjs");
+const fs = require("fs");
+const path = require("path");
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || "amarsinghk225@gmail.com").trim().toLowerCase();
+const DATA_DIR = path.join(__dirname, "data");
+const DB_FILE = path.join(DATA_DIR, "db.json");
+
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!fs.existsSync(DB_FILE)) {
+  fs.writeFileSync(DB_FILE, JSON.stringify({ users: [], orders: [] }, null, 2));
+}
+function readDB() {
+  try { return JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
+  catch { return { users: [], orders: [] }; }
+}
+function writeDB(db) {
+  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+}
+function safeUser(user) {
+  const { passwordHash, ...safe } = user;
+  return safe;
+}
+function requireAuth(req, res, next) {
+  if (!req.session.userId) return res.status(401).json({ error: "Please log in first." });
+  const db = readDB();
+  const user = db.users.find(u => u.id === req.session.userId);
+  if (!user) return res.status(401).json({ error: "Session expired. Please log in again." });
+  req.user = user;
+  next();
+}
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== "admin") return res.status(403).json({ error: "Admin access only." });
+  next();
+}
+function makeId(prefix) {
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+}
+
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(express.json({ limit: "100kb" }));
+app.use(session({
+  name: "social.sid",
+  secret: process.env.SESSION_SECRET || "local-testing-only-change-this-secret",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: "lax", secure: false, maxAge: 1000 * 60 * 60 * 8 }
+}));
+app.use(express.static(path.join(__dirname, "public")));
+
+const services = [
+  { id: "youtube-views", platform: "YouTube", name: "YouTube Views", description: "Promotional reach package. Delivery and results are not guaranteed.", category: "Views", quantity: 200, price: 20 },
+  { id: "instagram-followers", platform: "Instagram", name: "Instagram Followers", description: "Audience-growth campaign package. No fake or automated followers.", category: "Followers", quantity: 200, price: 60 },
+  { id: "instagram-views", platform: "Instagram", name: "Instagram Views", description: "Promotional reach package for eligible public content.", category: "Views", quantity: 200, price: 10 },
+  { id: "facebook-followers", platform: "Facebook", name: "Facebook Followers", description: "Page discovery and audience-growth promotion.", category: "Followers", quantity: 200, price: 50 },
+  { id: "facebook-views", platform: "Facebook", name: "Facebook Views", description: "Promotional reach package for eligible public content.", category: "Views", quantity: 200, price: 10 }
+];
+
+app.get("/api/config", (req, res) => res.json({ adminEmail: ADMIN_EMAIL, paymentMode: "preference-only", paymentMethods: ["upi", "card"], services }));
+app.get("/api/me", (req, res) => {
+  if (!req.session.userId) return res.json({ user: null });
+  const db = readDB();
+  const user = db.users.find(u => u.id === req.session.userId);
+  if (!user) return res.json({ user: null });
+  res.json({ user: safeUser(user) });
+});
+app.post("/api/register", async (req, res) => {
+  const name = String(req.body.name || "").trim();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const password = String(req.body.password || "");
+  if (name.length < 2 || name.length > 70) return res.status(400).json({ error: "Enter a name between 2 and 70 characters." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
+  if (password.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters." });
+  const db = readDB();
+  if (db.users.some(u => u.email === email)) return res.status(409).json({ error: "An account with this email already exists." });
+  const user = {
+    id: makeId("usr"), name, email,
+    passwordHash: await bcrypt.hash(password, 12),
+    role: email === ADMIN_EMAIL ? "admin" : "customer",
+    createdAt: new Date().toISOString()
+  };
+  db.users.push(user); writeDB(db);
+  req.session.userId = user.id;
+  res.status(201).json({ user: safeUser(user) });
+});
+app.post("/api/login", async (req, res) => {
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const password = String(req.body.password || "");
+  const db = readDB();
+  const user = db.users.find(u => u.email === email);
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) return res.status(401).json({ error: "Email or password is incorrect." });
+  req.session.userId = user.id;
+  res.json({ user: safeUser(user) });
+});
+app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
+app.get("/api/dashboard", requireAuth, (req, res) => {
+  const db = readDB();
+  const orders = db.orders.filter(o => o.userId === req.user.id).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  res.json({ user: safeUser(req.user), orders, services });
+});
+app.post("/api/quick-order", (req, res) => {
+  const name = String(req.body.name || "").trim();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const targetUrl = String(req.body.targetUrl || "").trim();
+  const service = services.find(s => s.id === req.body.serviceId);
+  const quantity = Number(req.body.quantity);
+  if (name.length < 2 || name.length > 70) return res.status(400).json({ error: "Enter your name (2–70 characters)." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
+  if (!service) return res.status(400).json({ error: "Choose a valid service." });
+  if (!Number.isInteger(quantity) || quantity < 200 || quantity > 10000 || quantity % 200 !== 0) return res.status(400).json({ error: "Quantity must be 200–10,000 in steps of 200." });
+  let parsed;
+  try { parsed = new URL(targetUrl); } catch { return res.status(400).json({ error: "Enter a valid public post, video or page URL." }); }
+  if (!["http:", "https:"].includes(parsed.protocol)) return res.status(400).json({ error: "Only http/https URLs are accepted." });
+  const paymentMethod = String(req.body.paymentMethod || "").toLowerCase();
+  if (!["upi", "card"].includes(paymentMethod)) return res.status(400).json({ error: "Choose UPI or card as your preferred payment method." });
+  const amount = (quantity / 200) * service.price;
+  const db = readDB();
+  const order = { id: makeId("ord"), userId: null, customerName: name, customerEmail: email, targetUrl, serviceId: service.id, serviceName: service.name, quantity, amount, paymentMethod, paymentStatus: "not-paid", status: "demo-pending", createdAt: new Date().toISOString() };
+  db.orders.push(order); writeDB(db);
+  res.status(201).json({ order, message: "Order request saved with your preferred payment method. No payment was collected; gateway setup is still required." });
+});
+
+app.post("/api/orders", requireAuth, (req, res) => {
+  const service = services.find(s => s.id === req.body.serviceId);
+  if (!service) return res.status(400).json({ error: "Choose a valid service." });
+  const quantity = Number(req.body.quantity);
+  if (!Number.isInteger(quantity) || quantity < 200 || quantity > 10000 || quantity % 200 !== 0) {
+    return res.status(400).json({ error: "Choose a quantity in multiples of 200 (minimum 200, maximum 10,000)." });
+  }
+  const amount = (quantity / 200) * service.price;
+  const db = readDB();
+  const order = { id: makeId("ord"), userId: req.user.id, serviceId: service.id, serviceName: service.name, quantity, amount, paymentMethod: "not-selected", paymentStatus: "not-paid", status: "demo-pending", createdAt: new Date().toISOString() };
+  db.orders.push(order); writeDB(db);
+  res.status(201).json({ order, message: "Demo order created. No payment or real service delivery occurred." });
+});
+app.get("/api/admin/overview", requireAuth, requireAdmin, (req, res) => {
+  const db = readDB();
+  res.json({
+    stats: {
+      customers: db.users.filter(u => u.role !== "admin").length,
+      activeDemo: 0,
+      orders: db.orders.length,
+      demoRevenue: 0
+    },
+    users: db.users.map(safeUser),
+    orders: db.orders.slice().reverse()
+  });
+});
+app.patch("/api/admin/orders/:id", requireAuth, requireAdmin, (req, res) => {
+  const allowed = ["demo-pending", "in-progress", "completed", "cancelled"];
+  if (!allowed.includes(req.body.status)) return res.status(400).json({ error: "Invalid order status." });
+  const db = readDB();
+  const order = db.orders.find(o => o.id === req.params.id);
+  if (!order) return res.status(404).json({ error: "Order not found." });
+  order.status = req.body.status; writeDB(db);
+  res.json({ order });
+});
+app.use("/api", (req, res) => res.status(404).json({ error: "API route not found." }));
+
+app.listen(PORT, () => console.log(`Social Media Platform running at http://localhost:${PORT}`));
