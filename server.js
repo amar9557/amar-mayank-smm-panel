@@ -110,53 +110,25 @@ app.get("/", (req, res) => {
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// Services
+// Services: legitimate promotion and community-management packages.
 const services = [
-  {
-    id: "youtube-views",
-    platform: "YouTube",
-    name: "YouTube Views",
-    description: "Promotional reach package. Delivery and results are not guaranteed.",
-    category: "Views",
-    quantity: 200,
-    price: 20
-  },
-  {
-    id: "instagram-followers",
-    platform: "Instagram",
-    name: "Instagram Followers",
-    description: "Audience-growth campaign package. No fake or automated followers.",
-    category: "Followers",
-    quantity: 200,
-    price: 60
-  },
-  {
-    id: "instagram-views",
-    platform: "Instagram",
-    name: "Instagram Views",
-    description: "Promotional reach package for eligible public content.",
-    category: "Views",
-    quantity: 200,
-    price: 10
-  },
-  {
-    id: "facebook-followers",
-    platform: "Facebook",
-    name: "Facebook Followers",
-    description: "Page discovery and audience-growth promotion.",
-    category: "Followers",
-    quantity: 200,
-    price: 50
-  },
-  {
-    id: "facebook-views",
-    platform: "Facebook",
-    name: "Facebook Views",
-    description: "Promotional reach package for eligible public content.",
-    category: "Views",
-    quantity: 200,
-    price: 10
-  }
+  { id: "youtube-views", platform: "YouTube", name: "YouTube Views", description: "Content discovery campaign for eligible public videos. Results are not guaranteed.", category: "Views", quantity: 200, price: 20 },
+  { id: "youtube-likes", platform: "YouTube", name: "YouTube Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
+  { id: "youtube-comments", platform: "YouTube", name: "YouTube Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
+  { id: "youtube-shares", platform: "YouTube", name: "YouTube Shares", description: "Content-sharing promotion to help reach relevant audiences.", category: "Shares", quantity: 200, price: 40 },
+  { id: "youtube-booster", platform: "YouTube", name: "YouTube Booster", description: "Content promotion planning and campaign support; no guaranteed metrics.", category: "Campaigns", quantity: 200, price: 150 },
+  { id: "instagram-followers", platform: "Instagram", name: "Instagram Followers", description: "Audience discovery campaign. No fake or automated followers.", category: "Followers", quantity: 200, price: 60 },
+  { id: "instagram-views", platform: "Instagram", name: "Instagram Views", description: "Promotional reach campaign for eligible public content.", category: "Views", quantity: 200, price: 10 },
+  { id: "instagram-likes", platform: "Instagram", name: "Instagram Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
+  { id: "instagram-comments", platform: "Instagram", name: "Instagram Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
+  { id: "instagram-shares", platform: "Instagram", name: "Instagram Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
+  { id: "instagram-booster", platform: "Instagram", name: "Instagram Booster", description: "Profile and content promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 },
+  { id: "facebook-followers", platform: "Facebook", name: "Facebook Followers", description: "Page discovery and audience-growth promotion.", category: "Followers", quantity: 200, price: 50 },
+  { id: "facebook-views", platform: "Facebook", name: "Facebook Views", description: "Promotional reach campaign for eligible public content.", category: "Views", quantity: 200, price: 10 },
+  { id: "facebook-likes", platform: "Facebook", name: "Facebook Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
+  { id: "facebook-comments", platform: "Facebook", name: "Facebook Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
+  { id: "facebook-shares", platform: "Facebook", name: "Facebook Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
+  { id: "facebook-booster", platform: "Facebook", name: "Facebook Booster", description: "Page and content promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 }
 ];
 
 // API configuration
