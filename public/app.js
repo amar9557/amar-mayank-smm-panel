@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 let config = { services: [] };
 let authMode = "register";
-const icons = { Instagram: "◎", YouTube: "▶", Facebook: "f" };
+const icons = { Instagram: "◎", YouTube: "▶", Facebook: "f", Snapchat: "👻" };
 async function api(url, options = {}) { const res = await fetch(url, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || "Something went wrong."); return data; }
 function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3000); }
 function openAuth(mode) { authMode=mode; $("authModal").classList.remove("hidden"); $("authTitle").textContent=mode==="register"?"Create your account":"Welcome back"; $("authSubtitle").textContent=mode==="register"?"Start organising your social media growth.":"Log in to open your workspace."; $("authSubmit").textContent=mode==="register"?"Create account":"Log in"; $("nameField").classList.toggle("hidden",mode==="login"); $("authName").required=mode==="register"; $("authPassword").autocomplete=mode==="register"?"new-password":"current-password"; $("authSwitch").innerHTML=mode==="register"?'Already have an account? <button type="button" id="switchAuth">Log in</button>':'New to Socially? <button type="button" id="switchAuth">Create account</button>'; $("authError").textContent=""; $("switchAuth").onclick=()=>openAuth(mode==="register"?"login":"register"); }
