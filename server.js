@@ -70,7 +70,7 @@ if (!fs.existsSync(DATA_DIR)) {
 if (!fs.existsSync(DB_FILE)) {
   fs.writeFileSync(
     DB_FILE,
-    JSON.stringify({ users: [], orders: [] }, null, 2)
+    JSON.stringify({ users: [], orders: [], fundRequests: [], walletTransactions: [] }, null, 2)
   );
 }
 
@@ -78,7 +78,7 @@ function readDB() {
   try {
     return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
   } catch {
-    return { users: [], orders: [] };
+    return { users: [], orders: [], fundRequests: [], walletTransactions: [] };
   }
 }
 
@@ -237,6 +237,7 @@ app.post("/api/register", async (req, res) => {
     email,
     passwordHash: await bcrypt.hash(password, 12),
     role: email === ADMIN_EMAIL ? "admin" : "customer",
+    walletBalance: 0,
     createdAt: new Date().toISOString()
   };
 
@@ -315,6 +316,8 @@ app.get("/api/dashboard", requireAuth, (req, res) => {
   res.json({
     user: safeUser(req.user),
     orders,
+    walletBalance: Number(req.user.walletBalance || 0),
+    fundRequests: (db.fundRequests || []).filter(r => r.userId === req.user.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),
     services
   });
 });
@@ -455,6 +458,81 @@ app.post("/api/orders", requireAuth, (req, res) => {
   });
 });
 
+
+// Wallet: customer creates a UPI QR fund request. Funds are credited only after admin approval.
+app.post("/api/wallet/add-funds", requireAuth, (req, res) => {
+  const amount = Number(req.body.amount);
+  const utr = String(req.body.utr || "").trim().replace(/\\s+/g, "");
+  if (!Number.isFinite(amount) || amount < 100 || amount > 50000 || Math.round(amount * 100) !== amount * 100) {
+    return res.status(400).json({ error: "Add Funds amount must be between ₹100 and ₹50,000." });
+  }
+  if (!/^[A-Za-z0-9-]{8,40}$/.test(utr)) {
+    return res.status(400).json({ error: "Enter a valid UTR / transaction reference (8–40 characters)." });
+  }
+  const db = readDB();
+  db.fundRequests = db.fundRequests || [];
+  db.walletTransactions = db.walletTransactions || [];
+  const duplicate = db.fundRequests.some(r => String(r.utr).toLowerCase() === utr.toLowerCase());
+  if (duplicate) return res.status(409).json({ error: "This UTR has already been submitted." });
+  const request = {
+    id: makeId("fund"),
+    userId: req.user.id,
+    customerName: req.user.name,
+    customerEmail: req.user.email,
+    amount,
+    paymentMethod: "upi-qr",
+    utr,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+    reviewedAt: null,
+    reviewedBy: null
+  };
+  db.fundRequests.push(request);
+  writeDB(db);
+  res.status(201).json({ request, message: "Add Funds request submitted. Wallet will be credited after admin verifies the UPI payment." });
+});
+
+app.patch("/api/admin/fund-requests/:id", requireAuth, requireAdmin, (req, res) => {
+  const decision = String(req.body.decision || "");
+  const remarks = String(req.body.remarks || "").slice(0, 250);
+  if (!["approve", "reject"].includes(decision)) {
+    return res.status(400).json({ error: "Choose approve or reject." });
+  }
+  const db = readDB();
+  db.fundRequests = db.fundRequests || [];
+  db.walletTransactions = db.walletTransactions || [];
+  const request = db.fundRequests.find(r => r.id === req.params.id);
+  if (!request) return res.status(404).json({ error: "Fund request not found." });
+  if (request.status !== "pending") return res.status(409).json({ error: "This request has already been reviewed." });
+  const user = db.users.find(u => u.id === request.userId);
+  if (!user) return res.status(404).json({ error: "Customer account not found." });
+  request.status = decision === "approve" ? "approved" : "rejected";
+  request.remarks = remarks;
+  request.reviewedAt = new Date().toISOString();
+  request.reviewedBy = req.user.email;
+  if (decision === "approve") {
+    user.walletBalance = Number(user.walletBalance || 0) + Number(request.amount);
+    db.walletTransactions.push({
+      id: makeId("txn"), userId: user.id, fundRequestId: request.id,
+      type: "credit", amount: Number(request.amount), description: "UPI QR fund request approved",
+      createdAt: request.reviewedAt
+    });
+  }
+  writeDB(db);
+  res.json({ request, walletBalance: Number(user.walletBalance || 0) });
+});
+
+// Download payment and wallet ledger as Excel-compatible CSV.
+app.get("/api/admin/payments.csv", requireAuth, requireAdmin, (req, res) => {
+  const db = readDB();
+  const rows = [["Request ID","Date","Customer Name","Customer Email","Amount INR","Payment Method","UTR","Status","Reviewed At","Reviewed By","Admin Remarks"]];
+  for (const r of (db.fundRequests || [])) rows.push([r.id,r.createdAt,r.customerName,r.customerEmail,r.amount,r.paymentMethod,r.utr,r.status,r.reviewedAt || "",r.reviewedBy || "",r.remarks || ""]);
+  const csv = "\\uFEFF" + rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g,'""') + '"').join(",")).join("\\r\\n");
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="amar-mayank-payment-records.csv"');
+  res.send(csv);
+});
+
 // Admin-only SMMFree connection test. This does not place an order or spend wallet funds.
 app.get("/api/admin/smmfree-test", requireAuth, requireAdmin, async (req, res) => {
   try {
@@ -485,7 +563,8 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, (req, res) => {
       demoRevenue: 0
     },
     users: db.users.map(safeUser),
-    orders: db.orders.slice().reverse()
+    orders: db.orders.slice().reverse(),
+    fundRequests: (db.fundRequests || []).slice().reverse()
   });
 });
 
