@@ -6,6 +6,42 @@ const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const path = require("path");
 
+// SMMFree provider API configuration. Keep the API key only in the server-side .env file.
+const SMMFREE_API_URL = "https://smmfree.com/api/v2";
+const SMMFREE_API_KEY = String(process.env.SMMFREE_API_KEY || "").trim();
+
+async function smmfreeRequest(params = {}) {
+  if (!SMMFREE_API_KEY) {
+    throw new Error("SMMFREE_API_KEY is missing in the server .env file.");
+  }
+
+  const body = new URLSearchParams({
+    key: SMMFREE_API_KEY,
+    ...params
+  });
+
+  const response = await fetch(SMMFREE_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body
+  });
+
+  if (!response.ok) {
+    throw new Error("SMMFree API returned HTTP " + response.status);
+  }
+
+  const data = await response.json();
+
+  if (data && data.error) {
+    throw new Error(String(data.error));
+  }
+
+  return data;
+}
+
+
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
@@ -383,6 +419,24 @@ app.post("/api/orders", requireAuth, (req, res) => {
     order,
     message: "Demo order created. No payment or real service delivery occurred."
   });
+});
+
+// Admin-only SMMFree connection test. This does not place an order or spend wallet funds.
+app.get("/api/admin/smmfree-test", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const providerServices = await smmfreeRequest({ action: "services" });
+    res.json({
+      success: true,
+      message: "SMMFree API connected.",
+      totalServices: Array.isArray(providerServices) ? providerServices.length : null,
+      services: providerServices
+    });
+  } catch (error) {
+    res.status(502).json({
+      success: false,
+      error: error.message
+    });
+  }
 });
 
 // Admin dashboard
