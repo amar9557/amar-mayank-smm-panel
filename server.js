@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const ExcelJS = require("exceljs");
 
 // SMMFree provider API configuration. Keep the API key only in the server-side .env file.
 const SMMFREE_API_URL = "https://smmfree.com/api/v2";
@@ -523,6 +524,83 @@ app.patch("/api/admin/fund-requests/:id", requireAuth, requireAdmin, (req, res) 
 });
 
 // Download payment and wallet ledger as Excel-compatible CSV.
+
+app.get("/api/admin/payments.xlsx", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = readDB();
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "Amar & Mayank SMM Panel";
+    workbook.created = new Date();
+    const payments = workbook.addWorksheet("Payment Verification");
+    payments.columns = [
+      { header: "Request ID", key: "id", width: 25 },
+      { header: "Submitted At", key: "createdAt", width: 24 },
+      { header: "Customer Name", key: "customerName", width: 24 },
+      { header: "Customer Email", key: "customerEmail", width: 30 },
+      { header: "Amount (INR)", key: "amount", width: 16 },
+      { header: "Payment Method", key: "paymentMethod", width: 18 },
+      { header: "UTR / Transaction ID", key: "utr", width: 25 },
+      { header: "Verification Status", key: "status", width: 20 },
+      { header: "Reviewed At", key: "reviewedAt", width: 24 },
+      { header: "Reviewed By", key: "reviewedBy", width: 30 },
+      { header: "Admin Remarks", key: "remarks", width: 36 }
+    ];
+    payments.addRows((db.fundRequests || []).map(r => ({
+      id: r.id, createdAt: r.createdAt, customerName: r.customerName,
+      customerEmail: r.customerEmail, amount: Number(r.amount || 0),
+      paymentMethod: r.paymentMethod, utr: r.utr, status: r.status,
+      reviewedAt: r.reviewedAt || "", reviewedBy: r.reviewedBy || "",
+      remarks: r.remarks || ""
+    })));
+    payments.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    payments.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF24345B" } };
+    payments.views = [{ state: "frozen", ySplit: 1 }];
+    payments.autoFilter = { from: "A1", to: "K1" };
+    payments.getColumn("amount").numFmt = '"₹"#,##0.00';
+    payments.eachRow((row, number) => { if (number > 1) row.alignment = { vertical: "middle" }; });
+
+    const ledger = workbook.addWorksheet("Wallet Ledger");
+    ledger.columns = [
+      { header: "Transaction ID", key: "id", width: 25 },
+      { header: "Date", key: "createdAt", width: 24 },
+      { header: "Customer Account ID", key: "userId", width: 28 },
+      { header: "Fund Request ID", key: "fundRequestId", width: 25 },
+      { header: "Type", key: "type", width: 14 },
+      { header: "Amount (INR)", key: "amount", width: 16 },
+      { header: "Description", key: "description", width: 38 }
+    ];
+    ledger.addRows((db.walletTransactions || []).map(t => ({
+      id: t.id, createdAt: t.createdAt, userId: t.userId,
+      fundRequestId: t.fundRequestId, type: t.type,
+      amount: Number(t.amount || 0), description: t.description
+    })));
+    ledger.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    ledger.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF24345B" } };
+    ledger.views = [{ state: "frozen", ySplit: 1 }];
+    ledger.autoFilter = { from: "A1", to: "G1" };
+    ledger.getColumn("amount").numFmt = '"₹"#,##0.00';
+
+    const guide = workbook.addWorksheet("How to Verify");
+    guide.addRows([
+      ["AMAR & MAYANK — PAYMENT VERIFICATION"],
+      ["1. Match customer amount and UTR with the actual credit in your bank / UPI app."],
+      ["2. Do not approve from screenshot or spreadsheet alone; verify the transaction in your account."],
+      ["3. Approve or reject the request inside the website Admin Dashboard."],
+      ["4. This workbook is a report only; editing it does not change website payment status or wallet balance."],
+      ["5. Wallet funds are credited only after an admin approves a pending request."]
+    ]);
+    guide.getRow(1).font = { bold: true, size: 14 };
+    guide.getColumn(1).width = 115;
+    guide.getColumn(1).alignment = { wrapText: true, vertical: "top" };
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", 'attachment; filename="amar-mayank-payment-verification.xlsx"');
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (error) {
+    res.status(500).json({ error: "Could not generate payment workbook." });
+  }
+});
+
 app.get("/api/admin/payments.csv", requireAuth, requireAdmin, (req, res) => {
   const db = readDB();
   const rows = [["Request ID","Date","Customer Name","Customer Email","Amount INR","Payment Method","UTR","Status","Reviewed At","Reviewed By","Admin Remarks"]];
