@@ -7,7 +7,6 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const ExcelJS = require("exceljs");
-const nodemailer = require("nodemailer");
 
 // SMMFree provider API configuration. Keep the API key only in the server-side .env file.
 const SMMFREE_API_URL = "https://smmfree.com/api/v2";
@@ -51,45 +50,6 @@ const PORT = Number(process.env.PORT || 3000);
 const ADMIN_EMAIL = String(
   process.env.ADMIN_EMAIL || "amarsinghk225@gmail.com"
 ).trim().toLowerCase();
-
-// Gmail SMTP payment decision notifications. Keep the App Password in Render environment variables.
-const MAIL_USER = String(process.env.SMTP_USER || "ajeetkumar639502@gmail.com").trim();
-const MAIL_FROM = String(process.env.MAIL_FROM || MAIL_USER).trim();
-const mailTransporter = process.env.SMTP_PASS
-  ? nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: Number(process.env.SMTP_PORT || 465),
-      secure: String(process.env.SMTP_SECURE || "true").toLowerCase() === "true",
-      auth: { user: MAIL_USER, pass: process.env.SMTP_PASS }
-    })
-  : null;
-
-async function sendPaymentDecisionEmail(request, decision, walletBalance) {
-  if (!mailTransporter) {
-    return { sent: false, reason: "SMTP_PASS is not configured in Render." };
-  }
-  const approved = decision === "approve";
-  const status = approved ? "APPROVED" : "REJECTED";
-  const subject = "Your Add Funds payment has been " + status + " - Amar & Mayank SMM Panel";
-  const lines = [
-    "Hello " + (request.customerName || "Customer") + ",",
-    "",
-    "Your Add Funds payment request has been " + status + ".",
-    "Amount: INR " + Number(request.amount || 0).toFixed(2),
-    "UTR / Transaction reference: " + request.utr,
-    "Request ID: " + request.id,
-    approved ? "Updated wallet balance: INR " + Number(walletBalance || 0).toFixed(2) : "If you believe this is an error, please contact the panel administrator.",
-    "",
-    "Amar & Mayank SMM Panel"
-  ];
-  await mailTransporter.sendMail({
-    from: MAIL_FROM,
-    to: request.customerEmail,
-    subject,
-    text: lines.join("\\n")
-  });
-  return { sent: true };
-}
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET ||
@@ -560,18 +520,7 @@ app.patch("/api/admin/fund-requests/:id", requireAuth, requireAdmin, (req, res) 
     });
   }
   writeDB(db);
-  let emailNotification = { sent: false, reason: "Email notification not attempted." };
-  try {
-    emailNotification = await sendPaymentDecisionEmail(
-      request,
-      decision,
-      Number(user.walletBalance || 0)
-    );
-  } catch (error) {
-    console.error("Payment decision email failed:", error.message);
-    emailNotification = { sent: false, reason: "Email could not be sent; payment decision was saved." };
-  }
-  res.json({ request, walletBalance: Number(user.walletBalance || 0), emailNotification });
+  res.json({ request, walletBalance: Number(user.walletBalance || 0) });
 });
 
 // Download payment and wallet ledger as Excel-compatible CSV.
