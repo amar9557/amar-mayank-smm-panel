@@ -5,6 +5,7 @@ const helmet = require("helmet");
 const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 // SMMFree provider API configuration. Keep the API key only in the server-side .env file.
 const SMMFREE_API_URL = "https://smmfree.com/api/v2";
@@ -244,6 +245,38 @@ app.post("/api/register", async (req, res) => {
 
   req.session.userId = user.id;
   res.status(201).json({ user: safeUser(user) });
+});
+
+// Admin password reset: requires a private token configured in the hosting environment.
+app.post("/api/admin/reset-password", async (req, res) => {
+  const resetToken = String(process.env.ADMIN_RESET_TOKEN || "");
+  const suppliedToken = String(req.body.resetToken || "");
+  const newPassword = String(req.body.newPassword || "");
+
+  if (!resetToken || Buffer.byteLength(suppliedToken) !== Buffer.byteLength(resetToken) ||
+      !crypto.timingSafeEqual(Buffer.from(suppliedToken), Buffer.from(resetToken))) {
+    return res.status(403).json({ error: "Reset authorization failed." });
+  }
+
+  if (newPassword.length < 14 || !/[a-z]/.test(newPassword) ||
+      !/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword) ||
+      !/[^A-Za-z0-9]/.test(newPassword)) {
+    return res.status(400).json({
+      error: "Password must be 14+ characters and include uppercase, lowercase, number and symbol."
+    });
+  }
+
+  const db = readDB();
+  const admin = db.users.find(u => u.email === ADMIN_EMAIL && u.role === "admin");
+  if (!admin) {
+    return res.status(404).json({
+      error: "Admin account not found. Register using the configured ADMIN_EMAIL first."
+    });
+  }
+
+  admin.passwordHash = await bcrypt.hash(newPassword, 12);
+  writeDB(db);
+  res.json({ ok: true, message: "Admin password updated. Log in with the new password." });
 });
 
 // Login
