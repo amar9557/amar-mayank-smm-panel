@@ -23,3 +23,12 @@ body{background:radial-gradient(ellipse at 12% 12%,rgba(18,190,170,.19),transpar
 @media(max-width:650px){.quick-fields{grid-template-columns:1fr}.quick-url{grid-column:auto}.quick-order-form{padding:18px}.quick-summary{align-items:stretch;flex-direction:column}.quick-summary .btn{width:100%}.topbar{margin:8px 8px 0;height:64px}.hero{padding-top:55px}}
 
 .payment-choice small{display:block;color:#9da8c5;font-size:10px;margin-top:7px;line-height:1.5}.payment-choice select{min-height:44px}
+
+
+/* Manual UPI QR checkout */
+.upi-payment-card{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:28px;align-items:center;padding:26px;border:1px solid rgba(177,191,255,.2);border-radius:20px;background:linear-gradient(145deg,rgba(31,39,72,.78),rgba(20,17,47,.82));box-shadow:0 20px 65px rgba(0,0,0,.18)}
+.upi-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;border-radius:16px;background:#fff;color:#101426;text-align:center}
+.upi-qr-image{display:block;width:min(100%,300px);height:auto;aspect-ratio:1;object-fit:contain}
+.upi-qr-wrap strong{font-size:15px}.upi-id{font-weight:700;color:#263c7a;letter-spacing:.3px}
+.upi-payment-info h3{font:700 23px var(--display);margin:0 0 14px}.upi-payment-info ol{padding-left:22px;color:#d7d9ed;line-height:1.9}.upi-warning{margin-top:18px;padding:14px;border-radius:12px;border:1px solid rgba(255,190,90,.28);background:rgba(255,170,50,.08);color:#ffe0aa;font-size:13px;line-height:1.6}
+@media(max-width:700px){.upi-payment-card{grid-template-columns:1fr;padding:16px}.upi-qr-wrap{max-width:360px;width:100%;margin:auto}}
