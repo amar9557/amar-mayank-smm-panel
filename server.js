@@ -148,6 +148,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Services: legitimate promotion and community-management packages.
 const services = [
+  { id: "youtube-subscribers", platform: "YouTube", name: "YouTube Subscribers", description: "Genuine audience-discovery campaign only; no bots, purchased accounts or guaranteed subscriber counts. Pricing will be enabled after provider verification.", category: "Subscribers", quantity: 200, price: null, available: false },
   { id: "youtube-views", platform: "YouTube", name: "YouTube Views", description: "Content discovery campaign for eligible public videos. Results are not guaranteed.", category: "Views", quantity: 200, price: 20 },
   { id: "youtube-likes", platform: "YouTube", name: "YouTube Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
   { id: "youtube-comments", platform: "YouTube", name: "YouTube Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
