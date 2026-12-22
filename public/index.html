@@ -54,10 +54,26 @@
         <div class="quick-fields"><div class="field"><label for="quickName">Your name</label><input id="quickName" name="name" placeholder="Full name" minlength="2" maxlength="70" required></div><div class="field"><label for="quickEmail">Email address</label><input id="quickEmail" name="email" type="email" placeholder="you@example.com" required></div>
         <div class="field"><label for="quickService">Choose service</label><select id="quickService" required></select></div><div class="field"><label for="quickQuantity">Quantity</label><select id="quickQuantity"></select></div>
         <div class="field quick-url"><label for="quickTarget">Public post / video / page URL</label><input id="quickTarget" type="url" placeholder="https://..." required></div>
-        <div class="field quick-url payment-choice"><label for="paymentMethod">Preferred payment method</label><select id="paymentMethod" required><option value="upi">UPI (Google Pay / PhonePe / Paytm)</option><option value="card">Debit / Credit Card</option></select><small>Payment gateway is not connected yet. This records your preference only; no money will be charged.</small></div></div>
+        <div class="field quick-url payment-choice"><label for="paymentMethod">Preferred payment method</label><select id="paymentMethod" required><option value="upi">UPI (Google Pay / PhonePe / Paytm)</option><option value="card">Debit / Credit Card</option></select><small>Choose UPI for manual QR payment. Card payments are not available yet.</small></div></div>
         <div class="quick-summary"><div><small>ESTIMATED TOTAL</small><strong id="quickTotal">₹20</strong><span id="quickRateNote">Package rate: 200 units</span></div><button class="btn btn-primary btn-large" type="submit">Submit order request ↗</button></div>
-        <p class="quick-disclaimer">Demo checkout: UPI/Card preference is saved with your order request. No payment is collected and no service delivery is triggered until a verified payment gateway is connected.</p><div class="form-error" id="quickOrderError"></div>
+        <p class="quick-disclaimer">Manual UPI checkout: submitting this form saves an order request only. Scan the QR below and pay the exact amount. Payment is not verified automatically; the order stays pending until the owner verifies the transfer.</p><div class="form-error" id="quickOrderError"></div>
       </form>
+    </section>
+
+    <section class="section-wrap section-block" id="upi-payment">
+      <div class="section-heading"><div><div class="eyebrow">MANUAL UPI PAYMENT</div><h2>Pay securely<br><span class="muted">using your UPI app.</span></h2></div><p>Scan this QR with PhonePe, Paytm, Google Pay or any UPI app. Enter the exact order amount shown after submitting your request.</p></div>
+      <div class="upi-payment-card">
+        <div class="upi-qr-wrap">
+          <img class="upi-qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=upi%3A%2F%2Fpay%3Fpa%3D8449543123%40ptyes%26pn%3DAMAR%2520SINGH%2520KUSHWAHA" alt="UPI payment QR code for Amar Singh Kushwaha" loading="lazy">
+          <strong>AMAR SINGH KUSHWAHA</strong>
+          <span class="upi-id">8449543123@ptyes</span>
+        </div>
+        <div class="upi-payment-info">
+          <h3>How to pay</h3>
+          <ol><li>Submit your order request first.</li><li>Scan the QR code using your UPI app.</li><li>Enter the exact order amount and complete payment.</li><li>Keep your UPI transaction ID (UTR) for reference.</li></ol>
+          <p class="upi-warning">Manual payment only: this QR does not provide automatic payment confirmation. Your order remains pending until the payment is checked by the website owner. Do not treat a payment screenshot as proof of a successful transfer.</p>
+        </div>
+      </div>
     </section>
 
     <section class="section-wrap section-block how-section" id="how">
