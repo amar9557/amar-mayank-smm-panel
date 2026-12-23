@@ -7,6 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const ExcelJS = require("exceljs");
+const nodemailer = require("nodemailer");
 
 // SMMFree provider API configuration. Keep the API key only in the server-side .env file.
 const SMMFREE_API_URL = "https://smmfree.com/api/v2";
@@ -120,6 +121,62 @@ function requireAdmin(req, res, next) {
 function makeId(prefix) {
   return prefix + "_" + Date.now().toString(36) + "_" +
     Math.random().toString(36).slice(2, 8);
+}
+
+// Optional SMTP email notifications for admin-reviewed wallet payments.
+const SMTP_HOST = String(process.env.SMTP_HOST || "").trim();
+const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
+const SMTP_USER = String(process.env.SMTP_USER || "").trim();
+const SMTP_PASS = String(process.env.SMTP_PASS || "");
+const SMTP_FROM = String(process.env.SMTP_FROM || SMTP_USER).trim();
+const emailConfigured = Boolean(SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASS && SMTP_FROM);
+const mailTransport = emailConfigured ? nodemailer.createTransport({
+  host: SMTP_HOST,
+  port: SMTP_PORT,
+  secure: SMTP_PORT === 465,
+  auth: { user: SMTP_USER, pass: SMTP_PASS }
+}) : null;
+
+async function sendFundDecisionEmail(request, decision, remarks) {
+  if (!emailConfigured || !mailTransport) {
+    return { status: "not-configured", message: "SMTP email settings are not configured." };
+  }
+  if (!request.customerEmail) {
+    return { status: "failed", message: "Customer email address is missing." };
+  }
+
+  const approved = decision === "approve";
+  const subject = approved
+    ? "Wallet recharge approved — Amar & Mayank SMM Panel"
+    : "Wallet recharge update — Amar & Mayank SMM Panel";
+  const statusText = approved ? "APPROVED" : "REJECTED";
+  const lines = [
+    "Hello " + (request.customerName || "Customer") + ",",
+    "",
+    approved
+      ? "Your wallet recharge request has been approved. The amount has been credited to your wallet."
+      : "Your wallet recharge request was rejected by the admin.",
+    "",
+    "Payment details:",
+    "Amount: INR " + Number(request.amount || 0).toFixed(2),
+    "UTR / Transaction reference: " + String(request.utr || "Not available"),
+    "Request ID: " + String(request.id || ""),
+    "Status: " + statusText,
+    remarks ? "Admin remarks: " + remarks : "",
+    "",
+    "You can log in to your dashboard to view the latest wallet balance and payment status.",
+    "",
+    "Regards,",
+    "Amar & Mayank SMM Panel"
+  ].filter(Boolean);
+
+  await mailTransport.sendMail({
+    from: SMTP_FROM,
+    to: request.customerEmail,
+    subject,
+    text: lines.join("\\n")
+  });
+  return { status: "sent", message: "Customer notification email sent." };
 }
 
 // Security and middleware
@@ -520,7 +577,24 @@ app.patch("/api/admin/fund-requests/:id", requireAuth, requireAdmin, (req, res) 
     });
   }
   writeDB(db);
-  res.json({ request, walletBalance: Number(user.walletBalance || 0) });
+
+  // Notification is attempted only after the admin decision and wallet update are saved.
+  let emailNotification = { status: "not-configured", message: "SMTP email settings are not configured." };
+  try {
+    emailNotification = await sendFundDecisionEmail(request, decision, remarks);
+  } catch (error) {
+    console.error("Payment decision email failed:", error.message);
+    emailNotification = { status: "failed", message: "Payment decision was saved, but the email could not be sent." };
+  }
+  request.emailNotificationStatus = emailNotification.status;
+  request.emailNotificationAt = new Date().toISOString();
+  writeDB(db);
+
+  res.json({
+    request,
+    walletBalance: Number(user.walletBalance || 0),
+    emailNotification
+  });
 });
 
 // Download payment and wallet ledger as Excel-compatible CSV.
