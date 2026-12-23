@@ -34,19 +34,13 @@ If this email was registered already in the local data file, delete `data/db.jso
 3. Click **Create test order**.
 4. Log out and log in as the admin to see the platform overview.
 
-## Customer payment email notifications
-
-When SMTP is configured, the server automatically emails the customer after an admin approves or rejects a wallet fund request. Approval emails confirm the wallet credit; rejection emails include the admin remarks when provided. If SMTP is not configured or email delivery fails, the saved payment decision and wallet balance are not rolled back.
-
-For Gmail SMTP, use `smtp.gmail.com` with port `465`, your sender Gmail address as `SMTP_USER`, and a Google App Password as `SMTP_PASS` (not your normal Gmail password). Set `SMTP_FROM` to the same sender address. Add these values in Render → your service → Environment, then save and redeploy. Keep all passwords and app passwords out of GitHub; never commit your real `.env` file. Gmail may require 2-Step Verification before an App Password can be created.
-
 ## Important limitations
 - This is a local testing prototype, not production-ready.
 - The quick-order form now lets customers choose UPI or debit/credit card as a preferred payment method. This is preference capture only; no payment is collected.
 - Orders are demo records only; no real social media service is delivered.
 - Data is stored in `data/db.json` as a simple local JSON file.
 - Express's default in-memory session store is for development only.
-- Before public launch, add a production database, persistent session store, HTTPS, CSRF protection, rate limiting, email verification, password reset, privacy/terms pages, backups, logging and security review.
+- Before public launch, add a production database, persistent session store, HTTPS, CSRF protection, rate limiting, password reset, privacy/terms pages, backups, logging and security review.
 - Do not expose this development server directly to the public internet.
 - PhonePe or another payment gateway is not integrated yet. To accept real UPI/card payments, obtain a merchant account and gateway credentials, then implement server-side order creation, signature/webhook verification, and payment-status updates. Never mark an order paid based only on a browser redirect or user screenshot.
 
