@@ -30,9 +30,15 @@ If this email was registered already in the local data file, delete `data/db.jso
 
 ## Test a customer account
 1. Register with a different email.
-2. Open the dashboard and choose one of the five per-200 views/followers packages.
+2. Open the dashboard and choose one of the per-1,000 service packages.
 3. Click **Create test order**.
 4. Log out and log in as the admin to see the platform overview.
+
+## Customer payment email notifications
+
+When SMTP is configured, the server automatically emails the customer after an admin approves or rejects a wallet fund request. Approval emails confirm the wallet credit; rejection emails include the admin remarks when provided. If SMTP is not configured or email delivery fails, the saved payment decision and wallet balance are not rolled back.
+
+For Gmail SMTP, use `smtp.gmail.com` with port `465`, your sender Gmail address as `SMTP_USER`, and a Google App Password as `SMTP_PASS` (not your normal Gmail password). Set `SMTP_FROM` to the same sender address. Add these values in Render → your service → Environment, then save and redeploy. Keep all passwords and app passwords out of GitHub; never commit your real `.env` file. Gmail may require 2-Step Verification before an App Password can be created.
 
 ## Important limitations
 - This is a local testing prototype, not production-ready.
@@ -48,4 +54,4 @@ If this email was registered already in the local data file, delete `data/db.jso
 Footer credit: **DEVELOPED BY : AMAR AND MAYANK**
 
 
-Package pricing: the basic unit is 200 views/followers. Quantities can be selected in steps of 200 up to 10,000; total price is calculated proportionally on the server from the per-200 base rate.
+Package pricing: the basic unit is 1,000 units. Quantities can be selected in steps of 1,000 up to 10,000; total price is calculated proportionally on the server from the per-1,000 base rate.
