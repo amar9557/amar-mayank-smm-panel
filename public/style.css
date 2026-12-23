@@ -67,3 +67,14 @@ body{background:radial-gradient(ellipse at 12% 12%,rgba(18,190,170,.19),transpar
   .nav-actions .btn-quiet,.nav-actions .btn-primary{display:inline-flex!important;padding:8px 9px;font-size:10px}
   .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:35px;height:35px;border:1px solid rgba(177,191,255,.2);border-radius:9px;background:rgba(255,255,255,.05);font-size:19px}
 }
+
+/* Keep dashboard navigation inside the hamburger menu on all screen sizes. */
+.dashboard-body .topbar{position:relative;z-index:9}
+.dashboard-body .dashboard-menu{display:none;position:absolute;z-index:12;top:82px;right:max(calc((100vw - 1160px)/2),5.5vw);left:auto;width:min(290px,calc(100vw - 32px));margin:0;padding:12px;flex-direction:column;align-items:stretch;gap:4px;background:rgba(15,19,43,.98);border:1px solid rgba(177,191,255,.24);border-radius:14px;box-shadow:0 20px 55px rgba(0,0,0,.42)}
+.dashboard-body .dashboard-menu.open{display:flex}
+.dashboard-body .dashboard-menu a{display:block;padding:11px 13px;border-radius:9px}
+.dashboard-body .dashboard-menu a:hover{background:rgba(50,232,208,.1);color:#70f2df}
+.dashboard-body .dashboard-menu-btn{display:inline-flex!important}
+@media(max-width:650px){
+ .dashboard-body .dashboard-menu{top:68px;left:auto;right:10px;width:min(290px,calc(100vw - 20px));margin:0}
+}
