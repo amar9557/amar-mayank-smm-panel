@@ -150,31 +150,31 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Services: legitimate promotion and community-management packages.
 const services = [
-  { id: "youtube-subscribers", platform: "YouTube", name: "YouTube Subscribers", description: "Genuine audience-discovery campaign only; no bots, purchased accounts or guaranteed subscriber counts. Pricing will be enabled after provider verification.", category: "Subscribers", quantity: 200, price: null, available: false },
-  { id: "youtube-views", platform: "YouTube", name: "YouTube Views", description: "Content discovery campaign for eligible public videos. Results are not guaranteed.", category: "Views", quantity: 200, price: 20 },
-  { id: "youtube-likes", platform: "YouTube", name: "YouTube Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
-  { id: "youtube-comments", platform: "YouTube", name: "YouTube Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
-  { id: "youtube-shares", platform: "YouTube", name: "YouTube Shares", description: "Content-sharing promotion to help reach relevant audiences.", category: "Shares", quantity: 200, price: 40 },
-  { id: "youtube-booster", platform: "YouTube", name: "YouTube Booster", description: "Content promotion planning and campaign support; no guaranteed metrics.", category: "Campaigns", quantity: 200, price: 150 },
-  { id: "instagram-followers", platform: "Instagram", name: "Instagram Followers", description: "Audience discovery campaign. No fake or automated followers.", category: "Followers", quantity: 200, price: 60 },
-  { id: "instagram-views", platform: "Instagram", name: "Instagram Views", description: "Promotional reach campaign for eligible public content.", category: "Views", quantity: 200, price: 10 },
-  { id: "instagram-likes", platform: "Instagram", name: "Instagram Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
-  { id: "instagram-comments", platform: "Instagram", name: "Instagram Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
-  { id: "instagram-shares", platform: "Instagram", name: "Instagram Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
-  { id: "instagram-booster", platform: "Instagram", name: "Instagram Booster", description: "Profile and content promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 },
-  { id: "facebook-followers", platform: "Facebook", name: "Facebook Followers", description: "Page discovery and audience-growth promotion.", category: "Followers", quantity: 200, price: 50 },
-  { id: "facebook-views", platform: "Facebook", name: "Facebook Views", description: "Promotional reach campaign for eligible public content.", category: "Views", quantity: 200, price: 10 },
-  { id: "facebook-likes", platform: "Facebook", name: "Facebook Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 200, price: 30 },
-  { id: "facebook-comments", platform: "Facebook", name: "Facebook Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 200, price: 100 },
-  { id: "facebook-shares", platform: "Facebook", name: "Facebook Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
-  { id: "facebook-booster", platform: "Facebook", name: "Facebook Booster", description: "Page and content promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 },
-  { id: "snapchat-subscribers", platform: "Snapchat", name: "Snapchat Subscribers", description: "Public profile discovery and audience-growth campaign. No fake accounts.", category: "Subscribers", quantity: 200, price: 60 },
-  { id: "snapchat-story-views", platform: "Snapchat", name: "Snapchat Story Views", description: "Story content promotion for eligible public profiles; results are not guaranteed.", category: "Views", quantity: 200, price: 20 },
-  { id: "snapchat-spotlight-views", platform: "Snapchat", name: "Snapchat Spotlight Views", description: "Spotlight content discovery campaign for eligible public content.", category: "Views", quantity: 200, price: 20 },
-  { id: "snapchat-spotlight-favorites", platform: "Snapchat", name: "Snapchat Spotlight Favorites", description: "Authentic audience engagement campaign; no bots or automated activity.", category: "Favorites", quantity: 200, price: 30 },
-  { id: "snapchat-comments", platform: "Snapchat", name: "Snapchat Comment Support", description: "Community conversation and comment-management support where the feature is available.", category: "Comments", quantity: 200, price: 100 },
-  { id: "snapchat-shares", platform: "Snapchat", name: "Snapchat Shares", description: "Spotlight content-sharing promotion to relevant audiences.", category: "Shares", quantity: 200, price: 40 },
-  { id: "snapchat-booster", platform: "Snapchat", name: "Snapchat Booster", description: "Public profile and Spotlight promotion planning with campaign support.", category: "Campaigns", quantity: 200, price: 150 }
+  { id: "youtube-subscribers", platform: "YouTube", name: "YouTube Subscribers", description: "Genuine audience-discovery campaign only; no bots, purchased accounts or guaranteed subscriber counts. Pricing will be enabled after provider verification.", category: "Subscribers", quantity: 1000, price: null, available: false },
+  { id: "youtube-views", platform: "YouTube", name: "YouTube Views", description: "Content discovery campaign for eligible public videos. Results are not guaranteed.", category: "Views", quantity: 1000, price: 100 },
+  { id: "youtube-likes", platform: "YouTube", name: "YouTube Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 1000, price: 150 },
+  { id: "youtube-comments", platform: "YouTube", name: "YouTube Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 1000, price: 500 },
+  { id: "youtube-shares", platform: "YouTube", name: "YouTube Shares", description: "Content-sharing promotion to help reach relevant audiences.", category: "Shares", quantity: 1000, price: 200 },
+  { id: "youtube-booster", platform: "YouTube", name: "YouTube Booster", description: "Content promotion planning and campaign support; no guaranteed metrics.", category: "Campaigns", quantity: 1000, price: 750 },
+  { id: "instagram-followers", platform: "Instagram", name: "Instagram Followers", description: "Audience discovery campaign. No fake or automated followers.", category: "Followers", quantity: 1000, price: 300 },
+  { id: "instagram-views", platform: "Instagram", name: "Instagram Views", description: "Promotional reach campaign for eligible public content.", category: "Views", quantity: 1000, price: 50 },
+  { id: "instagram-likes", platform: "Instagram", name: "Instagram Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 1000, price: 150 },
+  { id: "instagram-comments", platform: "Instagram", name: "Instagram Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 1000, price: 500 },
+  { id: "instagram-shares", platform: "Instagram", name: "Instagram Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 1000, price: 200 },
+  { id: "instagram-booster", platform: "Instagram", name: "Instagram Booster", description: "Profile and content promotion planning with campaign support.", category: "Campaigns", quantity: 1000, price: 750 },
+  { id: "facebook-followers", platform: "Facebook", name: "Facebook Followers", description: "Page discovery and audience-growth promotion.", category: "Followers", quantity: 1000, price: 250 },
+  { id: "facebook-views", platform: "Facebook", name: "Facebook Views", description: "Promotional reach campaign for eligible public content.", category: "Views", quantity: 1000, price: 50 },
+  { id: "facebook-likes", platform: "Facebook", name: "Facebook Likes", description: "Audience engagement campaign; no bots or automated likes.", category: "Likes", quantity: 1000, price: 150 },
+  { id: "facebook-comments", platform: "Facebook", name: "Facebook Comments", description: "Authentic community conversation and comment-management support.", category: "Comments", quantity: 1000, price: 500 },
+  { id: "facebook-shares", platform: "Facebook", name: "Facebook Shares", description: "Content-sharing promotion to relevant audiences.", category: "Shares", quantity: 1000, price: 200 },
+  { id: "facebook-booster", platform: "Facebook", name: "Facebook Booster", description: "Page and content promotion planning with campaign support.", category: "Campaigns", quantity: 1000, price: 750 },
+  { id: "snapchat-subscribers", platform: "Snapchat", name: "Snapchat Subscribers", description: "Public profile discovery and audience-growth campaign. No fake accounts.", category: "Subscribers", quantity: 1000, price: 300 },
+  { id: "snapchat-story-views", platform: "Snapchat", name: "Snapchat Story Views", description: "Story content promotion for eligible public profiles; results are not guaranteed.", category: "Views", quantity: 1000, price: 100 },
+  { id: "snapchat-spotlight-views", platform: "Snapchat", name: "Snapchat Spotlight Views", description: "Spotlight content discovery campaign for eligible public content.", category: "Views", quantity: 1000, price: 100 },
+  { id: "snapchat-spotlight-favorites", platform: "Snapchat", name: "Snapchat Spotlight Favorites", description: "Authentic audience engagement campaign; no bots or automated activity.", category: "Favorites", quantity: 1000, price: 150 },
+  { id: "snapchat-comments", platform: "Snapchat", name: "Snapchat Comment Support", description: "Community conversation and comment-management support where the feature is available.", category: "Comments", quantity: 1000, price: 500 },
+  { id: "snapchat-shares", platform: "Snapchat", name: "Snapchat Shares", description: "Spotlight content-sharing promotion to relevant audiences.", category: "Shares", quantity: 1000, price: 200 },
+  { id: "snapchat-booster", platform: "Snapchat", name: "Snapchat Booster", description: "Public profile and Spotlight promotion planning with campaign support.", category: "Campaigns", quantity: 1000, price: 750 }
 ];
 
 // API configuration
@@ -350,12 +350,12 @@ app.post("/api/quick-order", (req, res) => {
 
   if (
     !Number.isInteger(quantity) ||
-    quantity < 200 ||
+    quantity < 1000 ||
     quantity > 10000 ||
-    quantity % 200 !== 0
+    quantity % 1000 !== 0
   ) {
     return res.status(400).json({
-      error: "Quantity must be 200–10,000 in steps of 200."
+      error: "Quantity must be 1,000–10,000 in steps of 1,000."
     });
   }
 
@@ -385,7 +385,7 @@ app.post("/api/quick-order", (req, res) => {
     });
   }
 
-  const amount = (quantity / 200) * service.price;
+  const amount = (quantity / 1000) * service.price;
   const db = readDB();
 
   const order = {
@@ -425,16 +425,16 @@ app.post("/api/orders", requireAuth, (req, res) => {
 
   if (
     !Number.isInteger(quantity) ||
-    quantity < 200 ||
+    quantity < 1000 ||
     quantity > 10000 ||
-    quantity % 200 !== 0
+    quantity % 1000 !== 0
   ) {
     return res.status(400).json({
-      error: "Choose a quantity in multiples of 200 (minimum 200, maximum 10,000)."
+      error: "Choose a quantity in multiples of 1,000 (minimum 1,000, maximum 10,000)."
     });
   }
 
-  const amount = (quantity / 200) * service.price;
+  const amount = (quantity / 1000) * service.price;
   const db = readDB();
 
   const order = {
