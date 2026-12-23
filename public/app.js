@@ -11,7 +11,7 @@ async function checkSession(){try{const d=await api("/api/me");if(d.user){$("log
 $("loginBtn").onclick=()=>openAuth("login"); $("signupBtn").onclick=()=>openAuth("register"); $("ctaSignup").onclick=()=>openAuth("register");
 $("authModal").addEventListener("click",e=>{if(e.target===$("authModal")||e.target.hasAttribute("data-close"))closeAuth();});
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";const payload={name:$("authName").value,email:$("authEmail").value,password:$("authPassword").value};try{await api(authMode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(payload)});location.href="/dashboard.html";}catch(err){$("authError").textContent=err.message;}};
-$("menuBtn").onclick=()=>document.querySelector(".topbar nav").classList.toggle("open"); $("year").textContent=new Date().getFullYear();
+$("menuBtn").onclick=()=>{const nav=$("homeMenu");const open=nav.classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",String(open));$("menuBtn").textContent=open?"✕":"☰";}; $("year").textContent=new Date().getFullYear();
 function setupQuickOrder(){
   const serviceSelect=$("quickService"), quantitySelect=$("quickQuantity");
   serviceSelect.innerHTML=config.services.map(s=>`<option value="${s.id}" ${s.available===false||s.price==null?"disabled":""}>${s.name} — ${s.available===false||s.price==null?"Pricing pending":`₹${s.price} / 1,000`}</option>`).join("");
