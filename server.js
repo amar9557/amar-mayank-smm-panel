@@ -174,7 +174,7 @@ async function sendFundDecisionEmail(request, decision, remarks) {
     from: SMTP_FROM,
     to: request.customerEmail,
     subject,
-    text: lines.join("\\n")
+    text: lines.join("\n")
   });
   return { status: "sent", message: "Customer notification email sent." };
 }
